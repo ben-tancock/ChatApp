@@ -50,8 +50,8 @@ function processFormData(
 	// you can iterate through fields in an object like it's an array... cool!
 	// we should probably get fields in formData AND fields in valTemplate and compare but we'll do this later
 	for (const field in valTemplate) {
-		console.log('\nfield:');
-		console.log(field);
+		// console.log('\nfield:');
+		// console.log(field);
 
 		// get fData field we're executing the rule on
 		let fDataField = '';

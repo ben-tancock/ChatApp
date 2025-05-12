@@ -61,28 +61,27 @@ require("dotenv").config();
 const fs = require('fs');
 const path = require('path');
 
-const FOLDERS_PATH = path.join(process.cwd(), '../react-app/src/app/components/FileStructure/Folders');
-console.log("test!!!!");
-console.log(FOLDERS_PATH);
+    // const FOLDERS_PATH = path.join(
+    //     process.cwd(),
+    //     '../react-app/src/app/components/FileStructure/Folders'
+    // );
+    // // console.log('test!!!!');
+    // // console.log(FOLDERS_PATH);
+    
+    // const entries = fs.readdirSync(FOLDERS_PATH, { withFileTypes: true });
+    
+    // // console.log(entries);
+    // const folders = entries
+    //     .filter((entry) => entry.isDirectory()) // Only include directories
+    //     .map((folder) => {
+    //         const relativePath = path.relative(
+    //             path.join(process.cwd(), '../react-app'),
+    //             path.join(FOLDERS_PATH, folder.name)
+    //         );
+    //         return relativePath.replace(/\\/g, '/'); // Normalize to forward slashes
+    //     });
 
-const entries = fs.readdirSync(FOLDERS_PATH, { withFileTypes: true });
-
-const folders = entries
-  .filter((entry) => entry.isDirectory()) // Only include directories
-  .map((folder) => folder.name); // Get folder names
-
-console.log(folders);
-
-// export default function handler(req, res) {
-//   const entries = fs.readdirSync(FOLDERS_PATH, { withFileTypes: true });
-
-//   const folders = entries
-//     .filter((entry) => entry.isDirectory()) // Only include directories
-//     .map((folder) => folder.name); // Get folder names
-
-//   res.status(200).json({ folders });
-// }
-
+    // // console.log(folders);
 
 const app = express();
 app.use(cors());
@@ -123,6 +122,87 @@ app.get("/api/users", async (req, res) => {
         console.error("SQL query error:", err);
         res.status(500).json({ error: "Database query failed" });
     }
+});
+
+app.get('/api/directories', async (req, res) => {
+    const FOLDERS_PATH = path.join(
+        process.cwd(),
+        '../react-app/src/app/components/FileStructure/Folders'
+    );
+
+    try {
+        const entries = fs.readdirSync(FOLDERS_PATH, { withFileTypes: true });
+        console.log("entries:", JSON.stringify(entries, null, 2));
+        console.log("example entry:", JSON.stringify(entries[0], null, 2));
+
+        const docs = entries.map((folder) => {
+					const relativePath = path.relative(
+						path.join(process.cwd(), '../react-app'),
+						path.join(FOLDERS_PATH, folder.name)
+					);
+					return relativePath.replace(/\\/g, '/'); // Normalize to forward slashes
+        });
+
+        res.json(docs);
+    } catch (err) {
+        console.error('Error reading directories:', err);
+        res.status(500).json({ error: 'Failed to read directories' });
+    }
+});
+
+app.get('/api/directories/:folderName', async (req, res) => {
+	const { folderName } = req.params;
+
+	const FOLDERS_PATH = folderName
+		? path.join(
+				process.cwd(),
+				`../react-app/src/app/components/FileStructure/Folders/${folderName}`
+		  )
+		: path.join(
+				process.cwd(),
+				'../react-app/src/app/components/FileStructure/Folders'
+		  );
+
+	try {
+		let entries = [];
+		try {
+			entries = fs.readdirSync(FOLDERS_PATH, { withFileTypes: true });
+		} catch (err) {
+			if (err.code === 'ENOENT') {
+				console.warn(`Directory not found: ${FOLDERS_PATH}`);
+				entries = []; // Return an empty array if the directory doesn't exist
+			} else {
+				throw err; // Re-throw other errors
+			}
+		}
+
+        console.log('entries:', JSON.stringify(entries, null, 2));
+        console.log('example entry:', JSON.stringify(entries[0], null, 2));
+
+        if(entries.length == 0){
+            res.json([])
+        } else{
+            // if the parent is messingAround, and all it contains is page.jsx, this will return nothing
+            // I want it to return any folders or files (just .jsx for now)
+            // so how to change this?
+            // remove .isDirectory
+            const docs = entries.map((folder) => {
+                    const relativePath = path.relative(
+                        path.join(process.cwd(), '../react-app'),
+                        path.join(FOLDERS_PATH, folder.name)
+                    );
+                    return relativePath.replace(/\\/g, '/'); // Normalize to forward slashes
+            });
+
+            console.log('docs:', JSON.stringify(docs, null, 2));
+    
+            res.json(docs);
+        }
+
+	} catch (err) {
+		console.error('Error reading directories:', err);
+		res.status(500).json({ error: 'Failed to read directories' });
+	}
 });
 
 // Start the server

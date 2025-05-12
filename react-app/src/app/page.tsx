@@ -1,8 +1,8 @@
 'use client';
 import Image from 'next/image';
 import styles from './page.module.css';
-import FileStructure from './components/FileStructure/FileStructure';
-
+import Folder from './components/FileStructure/Folder';
+import { useEffect, useState } from 'react';
 
 
 
@@ -10,15 +10,41 @@ import FileStructure from './components/FileStructure/FileStructure';
 
 
 export default function Home() {
+  const [middleOfScreen, setMiddleOfScreen] = useState({ x: 0, y: 0 });
+  useEffect(() => {
+      if (typeof window !== 'undefined') {
+        const updateMiddleOfScreen = () => {
+          setMiddleOfScreen({
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
+          });
+        };
+  
+        updateMiddleOfScreen(); // Set initial value
+        window.addEventListener('resize', updateMiddleOfScreen); // Update on resize
+  
+        return () => {
+          window.removeEventListener('resize', updateMiddleOfScreen); // Cleanup
+        };
+      }
+    }, []);
+
   return (
-		<div className={styles.page}>
+    <div className={styles.page}>
 			<main className={styles.main}>
 				{/* <MotionComponent>
 					<MessingAround />
 					<Micro1Problem />
 				</MotionComponent> */}
 
-        <FileStructure></FileStructure>
+        {/* <FileStructure></FileStructure> */}
+        {<Folder
+          name=''
+          coords={middleOfScreen}
+          key='top'
+
+        >
+          </Folder>}
 				{/* <MessingAround></MessingAround>
 				<Micro1Problem></Micro1Problem> */}
 

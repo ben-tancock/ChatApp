@@ -2,11 +2,20 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Next.js: debug server-side",
+      "name": "React App",
       "type": "node-terminal",
       "request": "launch",
       "command": "npm run dev",
       "cwd": "${workspaceFolder}/react-app"
+    },
+    {
+      "name": "Backend Server",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/server.js", // Path to your server.js file
+      "cwd": "${workspaceFolder}/backend", // Path to the backend folder
+      "runtimeArgs": ["--inspect"], // Optional: Enable debugging for the backend
+      "skipFiles": ["<node_internals>/**"]
     },
     {
       "name": "Next.js: debug client-side",
@@ -41,6 +50,12 @@
         "uriFormat": "%s",
         "webRoot": "${workspaceFolder}"
       }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Start React and Backend",
+      "configurations": ["React App", "Backend Server"] // Combine both configurations
     }
   ]
 }
