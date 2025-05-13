@@ -21,12 +21,13 @@ interface FileProps {
 	name: string; // Folder name
 	sizeOverride?: number; // can override original icon size
 	coords?: Coords;
-	module: React.ComponentClass; // Contents of the folder (files or subfolders)
+	module: React.ComponentType; // Contents of the folder (files or subfolders)
 	parent?: ReactNode;
+	parentOpen?: boolean;
 }
 
 // a files contents should be a component always, just to make shit simple
-export default function File({ name, sizeOverride, /*coords,*/ module }: FileProps) {
+export default function File({ name, sizeOverride, coords, module, parentOpen }: FileProps) {
 	const [isOpen, setIsOpen] = useState(false);
 
 	const toggleFolder = () => {
@@ -37,34 +38,58 @@ export default function File({ name, sizeOverride, /*coords,*/ module }: FilePro
 		// we're passing in /Folder
 	const { directories, loadingDirs, errorDirs } = getDirectories(name);
 
+	console.log('isopen? ' + isOpen);
+
 	return (
-		<div style={{ display: 'flex', alignItems: 'center' }}>
-			<AnimatePresence>
-				<motion.div
-					style={{
-						// display: 'flex',
-						// alignItems: 'center',
-						// marginRight: '10px',
-						position: 'relative',
-						left: '100px',
-						marginTop: '50px',
-						marginBottom: '50px',
-						// transform: 'translate(-50%, -50%)', // Center the child folder
-					}}
-					onClick={(e) => {
-						e.stopPropagation();
-						toggleFolder();
-					}}
-				>
-					<FaFileAlt
-						size={sizeOverride ? sizeOverride : 30}
-						style={{ cursor: 'pointer' }}
-					></FaFileAlt>
-					<p style={{ fontSize: '.8em' }}>
-						{name.length == 0 ? 'Folder' : name}
-					</p>
-				</motion.div>
-			</AnimatePresence>
+		<div
+			style={{
+				position: 'fixed', // Parent folder is the positioning context
+				display: 'inline-block', // Prevent the parent folder from stretching
+				margin: '10px',
+				// marginBottom: '50px',
+				// border: ' : '8px solid green', // Medium thick grey border
+				height: '100px',
+				width: '100px',
+				top: coords ? coords.y : 0,
+				left: coords ? coords.x : 0,
+			}}
+		>
+			{parentOpen && (
+
+				<AnimatePresence>
+					<motion.div
+						style={{
+							position: 'absolute',
+							height: '100%',
+							width: '100%',
+							zIndex: 0,
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center',
+						}}
+						initial={{ opacity: 0, x: -20 }}
+						animate={{ opacity: 1, x: 0 }}
+						exit={{ opacity: 0, x: -20 }}
+						transition={{ duration: 0.5 }}
+						>
+
+						<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+							<FaFileAlt
+								size={sizeOverride ? sizeOverride : 30}
+								style={{ cursor: 'pointer' }}
+								onClick={(e) => {
+									e.stopPropagation();
+									toggleFolder();
+								}}
+							></FaFileAlt>
+							<p style={{ fontSize: '.8em' }}>
+								{name.length == 0 ? 'Folder' : name}
+							</p>
+						</div>
+					</motion.div>
+				</AnimatePresence>
+			)}
 
 			{/* Folder Contents */}
 
@@ -76,7 +101,7 @@ export default function File({ name, sizeOverride, /*coords,*/ module }: FilePro
 							borderRadius: '8px',
 							cursor: 'pointer',
 							position: 'relative',
-							left: '200px',
+							left: coords ? coords.x : 200,
 							marginTop: '50px',
 							marginBottom: '50px',
 							padding: '30px', // Add padding to encompass the bullets
@@ -94,4 +119,81 @@ export default function File({ name, sizeOverride, /*coords,*/ module }: FilePro
 			</AnimatePresence>
 		</div>
 	);
+
+
+	// return (
+	// 		<div
+	// 			style={{
+	// 				position: 'fixed', // Parent folder is the positioning context
+	// 				display: 'inline-block', // Prevent the parent folder from stretching
+	// 				margin: '10px',
+	// 				// marginBottom: '50px',
+	// 				// border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
+	// 				height: '100px',
+	// 				width: '100px',
+	// 				top: coords? coords.y : 0,
+	// 				left: coords? coords.x : 0,
+	// 			}}
+	// 		>
+	// 			<AnimatePresence>
+	
+	// 				<motion.div
+	// 					// id="testId"
+	// 					// key={key}
+	// 					style={{
+	// 						position: 'absolute',
+	// 						height: '100%',
+	// 						width: '100%',
+	// 						zIndex: 0,
+	// 						display: 'flex',
+	// 						flexDirection: 'column',
+	// 						alignItems: 'center',
+	// 						justifyContent: 'center',
+		
+	// 					}}
+	// 					initial={{ opacity: 0, x:-20 }}
+	// 					animate={{ opacity: 1, x: 0}}
+	// 					exit={{ opacity: 0, x:-20 }}
+	// 					transition={{ duration: 0.5 }}
+	// 				>
+	// 					<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+	// 					<FaFileAlt
+	// 						size={sizeOverride ? sizeOverride : 30}
+	// 						style={{ cursor: 'pointer' }}>
+	// 					</FaFileAlt>
+	// 						<p style={{ fontSize: '.8em', textAlign: 'center', margin: 0 }}>
+	// 							{name.length === 0 ? 'Folder' : name}
+	// 						</p>
+	// 					</div>
+		
+	// 					<AnimatePresence>
+	// 							{isOpen && (
+	// 								<motion.div
+	// 									style={{
+	// 										border: 'solid grey',
+	// 										borderRadius: '8px',
+	// 										cursor: 'pointer',
+	// 										position: 'relative',
+	// 										left: coords? coords.x : 200,
+	// 										marginTop: '50px',
+	// 										marginBottom: '50px',
+	// 										padding: '30px', // Add padding to encompass the bullets
+	// 										width: 'fit-content', // Ensure the border adjusts to content width
+	// 									}}
+	// 									initial={{ width: 0, opacity: 0 }}
+	// 									animate={{ width: 'auto', opacity: 1 }}
+	// 									exit={{ width: 0, opacity: 0 }}
+	// 									transition={{ duration: 0.5 }}
+	// 								>
+	// 									{/* Render the module component */}
+	// 									{React.createElement(module)}
+	// 								</motion.div>
+	// 							)}
+	// 					</AnimatePresence>
+		
+						
+	// 				</motion.div>
+	// 			</AnimatePresence>
+	// 		</div>
+	// 	);
 }

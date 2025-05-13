@@ -26,24 +26,5 @@ export function getFolderParams(dirArray: string[]){
 				// coords:calculateCoordinates(100, 60, 315, dirArray.length, index, parentCoords)
 			}
 				
-			// if folder, return folder (no component)
-			// if file, return file, with component import
-			// if (ext == '.tsx') {
-			// 	return {
-			// 		name: name,
-			// 		key:name,
-			// 		coords: calculateCoordinates(dirArray.length-1, index, parentCoords)
-			// 	}
-				// return {
-				// 	name,
-				// 	component: requireContext(dir).default, // Import the component
-				// };
-			// } else {
-			// 	return {
-			// 			name:name,
-			// 			key:name,
-			// 			coords:calculateCoordinates(dirArray.length-1, index, parentCoords)
-			// 	}
-			// }
 	});
 }

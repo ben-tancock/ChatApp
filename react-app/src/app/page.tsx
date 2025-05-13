@@ -30,21 +30,31 @@ export default function Home() {
     }, []);
 
   return (
-    <div className={styles.page}>
-			<main className={styles.main}>
+		<div className={styles.page}>
+			<main className={styles.main} style={{ width: '100vh', height: '100vh' }}>
 				{/* <MotionComponent>
 					<MessingAround />
 					<Micro1Problem />
 				</MotionComponent> */}
 
-        {/* <FileStructure></FileStructure> */}
-        {<Folder
-          name=''
-          coords={middleOfScreen}
-          key='top'
-
+				{/* <FileStructure></FileStructure> */}
+        <div
+          style={{
+            width: '100vh',
+            height: '100vh',
+            // border: '10px solid black',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
         >
-          </Folder>}
+          <Folder
+            name=""
+            coords={{x:300, y:300}}
+            key="top"
+            isFirst={true}
+          ></Folder>
+        </div>
 				{/* <MessingAround></MessingAround>
 				<Micro1Problem></Micro1Problem> */}
 
