@@ -34,20 +34,44 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 		setIsOpen((openState) => !openState);
 	};
 
+	const getFileIconText = () => {
+			return (
+						<div
+							style={{
+								display: 'flex',
+								flexDirection: 'column',
+								alignItems: 'center',
+								// height: '100%',
+								// width: '100%',
+							}}
+						>
+							<FaFileAlt
+								size='70%'
+								onClick={(e) => {
+									toggleFolder();
+									e.stopPropagation();
+								}}
+								style={{ cursor: 'pointer' }}
+							></FaFileAlt>
+							<p style={{ fontSize: '1.3em', textAlign: 'center', margin: 0 }}>
+								{name.length === 0 ? 'Folder' : name}
+							</p>
+						</div>
+					);
+		};
+
 
 		// we're passing in /Folder
 	const { directories, loadingDirs, errorDirs } = getDirectories(name);
-
-	console.log('isopen? ' + isOpen);
 
 	return (
 		<div
 			style={{
 				position: 'fixed', // Parent folder is the positioning context
-				display: 'inline-block', // Prevent the parent folder from stretching
+				// display: 'inline-block', // Prevent the parent folder from stretching
 				margin: '10px',
 				// marginBottom: '50px',
-				// border: ' : '8px solid green', // Medium thick grey border
+				border: '8px solid green', // Medium thick grey border
 				height: '100px',
 				width: '100px',
 				top: coords ? coords.y : 0,
@@ -55,14 +79,13 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 			}}
 		>
 			{parentOpen && (
-
 				<AnimatePresence>
 					<motion.div
 						style={{
 							position: 'absolute',
 							height: '100%',
 							width: '100%',
-							zIndex: 0,
+							// zIndex: 0,
 							display: 'flex',
 							flexDirection: 'column',
 							alignItems: 'center',
@@ -72,21 +95,10 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 						animate={{ opacity: 1, x: 0 }}
 						exit={{ opacity: 0, x: -20 }}
 						transition={{ duration: 0.5 }}
-						>
+					>
+					
+					{getFileIconText()}
 
-						<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-							<FaFileAlt
-								size={sizeOverride ? sizeOverride : 30}
-								style={{ cursor: 'pointer' }}
-								onClick={(e) => {
-									e.stopPropagation();
-									toggleFolder();
-								}}
-							></FaFileAlt>
-							<p style={{ fontSize: '.8em' }}>
-								{name.length == 0 ? 'Folder' : name}
-							</p>
-						</div>
 					</motion.div>
 				</AnimatePresence>
 			)}

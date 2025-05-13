@@ -64,16 +64,103 @@ export default function Folder({name, sizeOverride, coords, children, isFirst, p
 			}
 		});
 
+	const getFolderIconText = () => {
+		return (
+			<div
+				style={{
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center',
+				}}
+			>
+				<FaFolder
+					size={55}
+					onClick={(e) => {
+						toggleFolder();
+						e.stopPropagation();
+					}}
+					style={{ cursor: 'pointer' }}
+				></FaFolder>
+				<p style={{ fontSize: '1.1em', textAlign: 'center', margin: 0 }}>
+					{name.length === 0 ? 'Folder' : name}
+				</p>
+			</div>
+		);
+	};
+
+	// console.log('FOLDERPARAMS: ' + JSON.stringify(folderParams));
+	const getFolderContents = () => 
+		folderParams.map((file, index) => {
+			// console.log("TEST FOLDER PARAMS MAP!!!");
+			const radius = 150; // Radius of the semi-circle
+
+			// this makes sure the angle ends at π/2 because the +1 makes it so that angleStep will never be > π/2
+			// if folderParams == 0 nothing displays...
+			// if it has 1, angleStep = π/2, anything else it's < π/2
+			const angleStep = Math.PI / (folderParams.length + 1); // Divide the semi-circle into equal parts
+
+			const angle = -Math.PI / 2 + angleStep * (index + 1); // Start from -π/2 (top) and go to π/2 (bottom)
+			const newCoords = {
+				x: coords
+					? coords.x + radius * Math.cos(angle)
+					: radius * Math.cos(angle),
+				y: coords
+					? coords.y + radius * Math.sin(angle)
+					: radius * Math.sin(angle),
+			};
+
+			// const newCoords =
+			// 	folderParams.length == 1
+			// 		? {
+			// 				x: coords ? coords.x + 120 : 0,
+			// 				y: coords ? coords.y : 0,
+			// 		  }
+			// 		: {
+			// 				x: coords ? coords.x + 120 : 0,
+			// 				y: coords ? coords.y + 100 * (index + 1) : 0,
+			// 		  };
+
+			if (!file.name.endsWith('.tsx')) {
+				return (
+					<Folder
+						name={file.name}
+						key={file.dir}
+						coords={newCoords}
+						parentOpen={isOpen !== undefined ? isOpen : false}
+					/>
+				);
+			} else {
+				const sanitizedDir = `.${file.dir.replace(
+					'src/app/components/FileStructure',
+					''
+				)}`;
+				const LazyFile = React.lazy(() =>
+					import(`${sanitizedDir}`).then((exported) => ({
+						default: () => (
+							<File
+								name={file.name}
+								key={file.dir}
+								module={exported.default}
+								coords={newCoords}
+								parentOpen={isOpen !== undefined ? isOpen : false}
+							/>
+						),
+					}))
+				);
+
+				return (
+					<React.Suspense
+						fallback={<div>Loading...</div>}
+						// key={file.key}
+					>
+						<LazyFile />
+					</React.Suspense>
+				);
+			}
+		});
+	
+
 	const initPosition = isFirst? 'absolute' : 'relative';
-	// console.log("INIT POSITION "+ initPosition);
-
-	// the directory for what's inside the folder... should be passed to the folder object as a parameter
-	const files = importAll(
-		folderParams,
-		require.context('./Folders', true, /\.tsx$/)
-	);
-
-	// console.log('folderParams:', JSON.stringify(folderParams, null, 2));
 
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -85,8 +172,8 @@ export default function Folder({name, sizeOverride, coords, children, isFirst, p
 		<div
 			style={{
 				position: isFirst ? 'fixed' : 'fixed', // Parent folder is the positioning context
-				display: 'inline-block', // Prevent the parent folder from stretching
-				margin: '10px',
+				// display: 'inline-block', // Prevent the parent folder from stretching
+				// margin: '10px',
 				// marginBottom: '50px',
 				border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
 				height: isFirst ? '100px' : '100px',
@@ -99,9 +186,10 @@ export default function Folder({name, sizeOverride, coords, children, isFirst, p
 					<motion.div
 						// key={key}
 						style={{
-							position: 'absolute',
+							// position: 'absolute',
 							height: '100%',
 							width: '100%',
+							border: '5px solid grey',
 							// zIndex: 0,
 							display: 'flex',
 							flexDirection: 'column',
@@ -113,78 +201,12 @@ export default function Folder({name, sizeOverride, coords, children, isFirst, p
 						exit={{ opacity: 0, x: -20 }}
 						transition={{ duration: 0.5 }}
 					>
-							<div
-								style={{
-									display: 'flex',
-									flexDirection: 'column',
-									alignItems: 'center',
-								}}
-							>
-								<FaFolder
-									size={sizeOverride ? sizeOverride : 30}
-									onClick={(e) => {
-										toggleFolder();
-										e.stopPropagation();
-									}}
-									style={{ cursor: 'pointer' }}
-								></FaFolder>
-								<p style={{ fontSize: '.8em', textAlign: 'center', margin: 0 }}>
-									{name.length === 0 ? 'Folder' : name}
-								</p>
-							</div>
-							
 
-							{
-								folderParams.map((file, index) => {
-									// console.log("TEST FOLDER PARAMS MAP!!!");
-									console.log('FILENAME: ' + file.dir);
-									if (!file.name.endsWith('.tsx')) {
-										console.log("coords for new file: " + coords?.x + " " + coords?.y);
-										return (
-										
-												<Folder
-													name={file.name}
-													key={file.key}
-													coords={{
-														x: coords ? coords.x + 120 : 0,
-														y: coords ? coords.y + 100 * (index + 1) : 0,
-													}}
-													parentOpen={isOpen !== undefined ? isOpen : false}
-												/>
-										);
-									} else {
-										const sanitizedDir = `.${file.dir.replace(
-											'src/app/components/FileStructure',
-											''
-										)}`;
-										const LazyFile = React.lazy(() =>
-											import(`${sanitizedDir}`).then((exported) => ({
-												default: () => (
-													<File
-														name={file.name}
-														key={file.key}
-														module={exported.default}
-														coords={{
-															x: coords ? coords.x + 120 : 0,
-															y: coords ? coords.y + 100 * (index - 1) : 0,
-														}}
-														parentOpen={isOpen !== undefined ? isOpen : false}
-													/>
-												),
-											}))
-										);
+					{/* folder icon and text  */}
+					{getFolderIconText()}
 
-										return (
-											<React.Suspense
-												fallback={<div>Loading...</div>}
-												// key={file.key}
-											>
-												<LazyFile />
-											</React.Suspense>
-										);
-									}
-								})
-							}
+
+					{getFolderContents()}
 					</motion.div>
 			)}
 			</AnimatePresence>
