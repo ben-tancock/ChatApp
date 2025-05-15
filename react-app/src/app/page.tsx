@@ -2,7 +2,10 @@
 import Image from 'next/image';
 import styles from './page.module.css';
 import Folder from './components/FileStructure/Folder';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
+import CameraContextProvider, { useCameraContext } from './components/CameraContext/CameraContext';
+import React from 'react';
+
 
 
 
@@ -29,73 +32,53 @@ export default function Home() {
       }
     }, []);
 
+    // const { camera } = useCamera();
+    // const context = useContext(CameraContext);
+    // if(!context){
+    //   throw new Error("asdfsadf");
+    // }
+
+    function CameraContent() {
+      const {camera, panTo} = useCameraContext();
+      return (
+				<div className={styles.page} style={{border: '10px solid green',}}>
+					<main
+						className={styles.main}
+						style={{
+							width: '100%',
+							height: '100%',
+							border: '10px solid red',
+						}}
+					>
+						<div
+							style={{
+								width: '100%',
+								height: '100%',
+								border: '10px solid black',
+								display: 'flex',
+								justifyContent: 'center',
+								alignItems: 'center',
+								transform: `translate(${-camera.x}px, ${-camera.y}px)`,
+							}}
+						>
+							<Folder
+								name=""
+								directory=""
+								coords={{ x: 850, y: 400 }}
+								key="top"
+								isFirst={true}
+							></Folder>
+						</div>
+					</main>
+				</div>
+			);
+  }
+
   return (
-		<div className={styles.page}>
-			<main className={styles.main} style={{ width: '100vh', height: '100vh' }}>
-		
-        <div
-          style={{
-            width: '100vh',
-            height: '100vh',
-            // border: '10px solid black',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <Folder
-            name=""
-            coords={{x:1000, y:400}}
-            key="top"
-            isFirst={true}
-          ></Folder>
-        </div>
-			
-			</main>
-			{/* <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer> */}
-		</div>
-	);
+    <CameraContextProvider>
+      <CameraContent/>
+    </CameraContextProvider>
+  )
+
+    // var something = camera.x;
 }

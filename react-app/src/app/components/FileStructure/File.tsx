@@ -31,6 +31,7 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 	const [isOpen, setIsOpen] = useState(false);
 
 	const toggleFolder = () => {
+		console.log("TEST IS OPEN!!!");
 		setIsOpen((openState) => !openState);
 	};
 
@@ -53,7 +54,7 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 								}}
 								style={{ cursor: 'pointer' }}
 							></FaFileAlt>
-							<p style={{ fontSize: '1.3em', textAlign: 'center', margin: 0 }}>
+							<p style={{ fontSize: '0.9em', textAlign: 'center', margin: 0 }}>
 								{name.length === 0 ? 'Folder' : name}
 							</p>
 						</div>
@@ -71,7 +72,7 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 				// display: 'inline-block', // Prevent the parent folder from stretching
 				margin: '10px',
 				// marginBottom: '50px',
-				border: '8px solid green', // Medium thick grey border
+				// border: '8px solid green', // Medium thick grey border
 				height: '100px',
 				width: '100px',
 				top: coords ? coords.y : 0,
@@ -112,11 +113,11 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 							border: 'solid grey',
 							borderRadius: '8px',
 							cursor: 'pointer',
-							position: 'relative',
-							left: coords ? coords.x : 200,
-							marginTop: '50px',
-							marginBottom: '50px',
-							padding: '30px', // Add padding to encompass the bullets
+							position: 'fixed',
+							left: '200px',
+							// marginTop: '50px',
+							// marginBottom: '50px',
+							// padding: '30px', // Add padding to encompass the bullets
 							width: 'fit-content', // Ensure the border adjusts to content width
 						}}
 						initial={{ width: 0, opacity: 0 }}
@@ -127,6 +128,7 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 						{/* Render the module component */}
 						{React.createElement(module)}
 					</motion.div>
+					
 				)}
 			</AnimatePresence>
 		</div>
