@@ -8,12 +8,10 @@ export function getDirectories(filename: string) {
   const [loadingDirs, setLoading] = useState(true);
   const [errorDirs, setError] = useState<string | null>(null);
 
-  console.log("fetching directories for: " + filename);
   const encodedFilename = encodeURIComponent(filename); // Encode the filename
   useEffect(() => {
 	fetchDirectories(encodedFilename)
 	  .then((data) => {
-		console.log("retrieved data: " + data);
 		setDirectories(data);
 		setLoading(false);
 	  })

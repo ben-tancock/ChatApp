@@ -23,20 +23,30 @@ interface FolderProps {
 	children?: ReactNode; // Contents of the folder (files or subfolders)
 	parent?: ReactNode;
 	isFirst?: boolean;
-	parentOpen?:boolean
+	parentOpen?: boolean;
+	onMoveDiv?: (x: number, y: number) => void;
 }
 
 // visibility depends on if its parent is clicked
-export default function Folder({name, directory, sizeOverride, coords, children, isFirst, parentOpen}: FolderProps) {
-	const sanitizedFolderDir = directory? directory.replace('src/app/components/FileStructure/Folders/', '') : "";
-	
+export default function Folder({
+	name,
+	directory,
+	sizeOverride,
+	coords,
+	children,
+	isFirst,
+	parentOpen,
+	onMoveDiv,
+}: FolderProps) {
+	const sanitizedFolderDir = directory
+		? directory.replace('src/app/components/FileStructure/Folders/', '')
+		: '';
 
 	// need to pass getDirectories a path that contains everything after .../Folders/
 	const { directories, loadingDirs, errorDirs } =
 		getDirectories(sanitizedFolderDir);
 
 	const folderParams = getFolderParams(directories);
-	
 
 	const getFolderIconText = () => {
 		return (
@@ -45,6 +55,8 @@ export default function Folder({name, directory, sizeOverride, coords, children,
 					display: 'flex',
 					flexDirection: 'column',
 					alignItems: 'center',
+					maxWidth: '100px',
+					minWidth: '100px'
 				}}
 			>
 				<FaFolder
@@ -66,7 +78,7 @@ export default function Folder({name, directory, sizeOverride, coords, children,
 	const getFolderContents = () =>
 		folderParams.map((file, index) => {
 			// console.log("TEST FOLDER PARAMS MAP!!!");
-			const radius = 150; // Radius of the semi-circle
+			const radius = 2; // Radius of the semi-circle
 
 			// this makes sure the angle ends at π/2 because the +1 makes it so that angleStep will never be > π/2
 			// if folderParams == 0 nothing displays...
@@ -91,6 +103,7 @@ export default function Folder({name, directory, sizeOverride, coords, children,
 						directory={file.dir}
 						coords={newCoords}
 						parentOpen={isOpen !== undefined ? isOpen : false}
+						onMoveDiv={onMoveDiv}
 					/>
 				);
 			} else {
@@ -129,57 +142,82 @@ export default function Folder({name, directory, sizeOverride, coords, children,
 
 	const [isOpen, setIsOpen] = useState(false);
 
-
-	const { panTo } = useCameraContext();
+	// const { panTo } = useCameraContext();
 	const toggleFolder = () => {
 		console.log('TEST TOGGLE FOLDER');
 		setIsOpen((openState) => !openState);
 		if(coords){
-			panTo({x: coords.x, y: coords.y});
+			onMoveDiv?.(coords.x, coords.y);
 		}
 	};
 
 	return (
 		<div
 			style={{
-				position: isFirst ? 'fixed' : 'fixed', // Parent folder is the positioning context
-				// display: 'inline-block', // Prevent the parent folder from stretching
-				// margin: '10px',
-				// marginBottom: '50px',
-				// border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
-				height: '100px',
-				width: '100px',
-				top: coords ? coords.y * 1.1 : 0,
-				left: coords ? coords.x : 0,
+				display: 'flex',
 			}}
 		>
-			<AnimatePresence>
-				{(parentOpen || isFirst) && (
-					<motion.div
-						// key={key}
-						style={{
-							// position: 'absolute',
-							height: '100%',
-							width: '100%',
-							// border: '5px solid grey',
-							// zIndex: 0,
-							display: 'flex',
-							flexDirection: 'column',
-							alignItems: 'center',
-							justifyContent: 'center',
-						}}
-						initial={{ opacity: 0, x: -20 }}
-						animate={{ opacity: 1, x: 0 }}
-						exit={{ opacity: 0, x: -20 }}
-						transition={{ duration: 0.5 }}
-					>
-						{/* folder icon and text  */}
-						{getFolderIconText()}
+			<div
+				style={{
+					position: 'static', // Parent folder is the positioning context
+					// display: 'inline-block', // Prevent the parent folder from stretching
+					// margin: '10px',
+					// marginBottom: '50px',
+					border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
+					// height: '100px',
+					// width: '100px',
+					// display:
+					// 	'flex' /* or flex/inline-block/grid, depending on your layout */,
+					// flexDirection: 'row',
+					// alignItems: 'flex-start',
+					// width:'auto',    /* expands to fit content unless constrained */
+					// height:'auto',   /* expands to fit content unless constrained */
+					// overflow: 'visible' /* ensures content isn't clipped */,
+					// top: coords ? coords.y : 0,
+					// left: coords ? coords.x : 0,
+					// minWidth: '100px',
+					// minHeight: '100px',
+					width: 'auto',
+					height: 'auto',
+					// transform: `translate(${coords ? coords.x : 0}px, ${
+					// 	coords ? coords.y : 0
+					// }px)`,
+				}}
+			>
+				{(parentOpen || isFirst) && getFolderIconText()}
+			</div>
+			<div>
+				<AnimatePresence>
+					{(parentOpen || isFirst) && (
+						<motion.div
+							// key={key}
+							style={{
+								position: 'relative',
+								// height: '100%',
+								// width: '100%',
+								border: '7px solid grey',
 
-						{getFolderContents()}
-					</motion.div>
-				)}
-			</AnimatePresence>
+								// maxWidth: '100px',
+								// zIndex: 0,
+								// display: 'flex',
+								// flexDirection: 'column',
+								// alignItems: 'flex-start',
+								// justifyContent: 'flex-start',
+								// alignItems: 'center',
+								// justifyContent: 'center',
+							}}
+							// initial={{ opacity: 0, x: -20 }}
+							// animate={{ opacity: 1, x: 0 }}
+							// exit={{ opacity: 0, x: -20 }}
+							// transition={{ duration: 0.5 }}
+						>
+							{/* folder icon and text  */}
+							{/* {getFolderIconText()} */}
+							{getFolderContents()}
+						</motion.div>
+					)}
+				</AnimatePresence>
+			</div>
 		</div>
 	);
 }

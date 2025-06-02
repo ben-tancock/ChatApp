@@ -37,28 +37,28 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 
 	const getFileIconText = () => {
 			return (
-						<div
-							style={{
-								display: 'flex',
-								flexDirection: 'column',
-								alignItems: 'center',
-								// height: '100%',
-								// width: '100%',
-							}}
-						>
-							<FaFileAlt
-								size='70%'
-								onClick={(e) => {
-									toggleFolder();
-									e.stopPropagation();
-								}}
-								style={{ cursor: 'pointer' }}
-							></FaFileAlt>
-							<p style={{ fontSize: '0.9em', textAlign: 'center', margin: 0 }}>
-								{name.length === 0 ? 'Folder' : name}
-							</p>
-						</div>
-					);
+				<div
+					style={{
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						maxWidth: '100px',
+						minWidth: '100px'
+					}}
+				>
+					<FaFileAlt
+						size={55}
+						onClick={(e) => {
+							toggleFolder();
+							e.stopPropagation();
+						}}
+						style={{ cursor: 'pointer' }}
+					></FaFileAlt>
+					<p style={{ fontSize: '1.1em', textAlign: 'center', margin: 0 }}>
+						{name.length === 0 ? 'Folder' : name}
+					</p>
+				</div>
+			);
 		};
 
 
@@ -68,38 +68,40 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 	return (
 		<div
 			style={{
-				position: 'fixed', // Parent folder is the positioning context
+				position: 'static', // Parent folder is the positioning context
 				// display: 'inline-block', // Prevent the parent folder from stretching
-				margin: '10px',
+				// margin: '10px',
 				// marginBottom: '50px',
-				// border: '8px solid green', // Medium thick grey border
-				height: '100px',
-				width: '100px',
-				top: coords ? coords.y : 0,
-				left: coords ? coords.x : 0,
+				border: '8px solid green', // Medium thick grey border
+				// minWidth: '100px',
+				// minHeight: '100px',
+				width: 'auto',
+				height: 'auto',
+				// top: coords ? coords.y : 0,
+				// left: coords ? coords.x : 0,
 			}}
 		>
 			{parentOpen && (
 				<AnimatePresence>
 					<motion.div
-						style={{
-							position: 'absolute',
-							height: '100%',
-							width: '100%',
-							// zIndex: 0,
-							display: 'flex',
-							flexDirection: 'column',
-							alignItems: 'center',
-							justifyContent: 'center',
-						}}
+						style={
+							{
+								// position: 'absolute',
+								// height: '100%',
+								// width: '100%',
+								// zIndex: 0,
+								// display: 'flex',
+								// flexDirection: 'column',
+								// alignItems: 'center',
+								// justifyContent: 'center',
+							}
+						}
 						initial={{ opacity: 0, x: -20 }}
 						animate={{ opacity: 1, x: 0 }}
 						exit={{ opacity: 0, x: -20 }}
 						transition={{ duration: 0.5 }}
 					>
-					
-					{getFileIconText()}
-
+						{getFileIconText()}
 					</motion.div>
 				</AnimatePresence>
 			)}
@@ -111,103 +113,27 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 					<motion.div
 						style={{
 							border: 'solid grey',
-							borderRadius: '8px',
-							cursor: 'pointer',
-							position: 'fixed',
-							left: '200px',
+							// borderRadius: '8px',
+							// cursor: 'pointer',
+							// position: 'fixed',
+							// left: '200px',
 							// marginTop: '50px',
 							// marginBottom: '50px',
 							// padding: '30px', // Add padding to encompass the bullets
-							width: 'fit-content', // Ensure the border adjusts to content width
+							// width: 'fit-content', // Ensure the border adjusts to content width
 						}}
-						initial={{ width: 0, opacity: 0 }}
-						animate={{ width: 'auto', opacity: 1 }}
-						exit={{ width: 0, opacity: 0 }}
-						transition={{ duration: 0.5 }}
+						// initial={{ width: 0, opacity: 0 }}
+						// animate={{ width: 'auto', opacity: 1 }}
+						// exit={{ width: 0, opacity: 0 }}
+						// transition={{ duration: 0.5 }}
 					>
 						{/* Render the module component */}
 						{React.createElement(module)}
 					</motion.div>
-					
 				)}
 			</AnimatePresence>
 		</div>
 	);
 
 
-	// return (
-	// 		<div
-	// 			style={{
-	// 				position: 'fixed', // Parent folder is the positioning context
-	// 				display: 'inline-block', // Prevent the parent folder from stretching
-	// 				margin: '10px',
-	// 				// marginBottom: '50px',
-	// 				// border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
-	// 				height: '100px',
-	// 				width: '100px',
-	// 				top: coords? coords.y : 0,
-	// 				left: coords? coords.x : 0,
-	// 			}}
-	// 		>
-	// 			<AnimatePresence>
-	
-	// 				<motion.div
-	// 					// id="testId"
-	// 					// key={key}
-	// 					style={{
-	// 						position: 'absolute',
-	// 						height: '100%',
-	// 						width: '100%',
-	// 						zIndex: 0,
-	// 						display: 'flex',
-	// 						flexDirection: 'column',
-	// 						alignItems: 'center',
-	// 						justifyContent: 'center',
-		
-	// 					}}
-	// 					initial={{ opacity: 0, x:-20 }}
-	// 					animate={{ opacity: 1, x: 0}}
-	// 					exit={{ opacity: 0, x:-20 }}
-	// 					transition={{ duration: 0.5 }}
-	// 				>
-	// 					<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-	// 					<FaFileAlt
-	// 						size={sizeOverride ? sizeOverride : 30}
-	// 						style={{ cursor: 'pointer' }}>
-	// 					</FaFileAlt>
-	// 						<p style={{ fontSize: '.8em', textAlign: 'center', margin: 0 }}>
-	// 							{name.length === 0 ? 'Folder' : name}
-	// 						</p>
-	// 					</div>
-		
-	// 					<AnimatePresence>
-	// 							{isOpen && (
-	// 								<motion.div
-	// 									style={{
-	// 										border: 'solid grey',
-	// 										borderRadius: '8px',
-	// 										cursor: 'pointer',
-	// 										position: 'relative',
-	// 										left: coords? coords.x : 200,
-	// 										marginTop: '50px',
-	// 										marginBottom: '50px',
-	// 										padding: '30px', // Add padding to encompass the bullets
-	// 										width: 'fit-content', // Ensure the border adjusts to content width
-	// 									}}
-	// 									initial={{ width: 0, opacity: 0 }}
-	// 									animate={{ width: 'auto', opacity: 1 }}
-	// 									exit={{ width: 0, opacity: 0 }}
-	// 									transition={{ duration: 0.5 }}
-	// 								>
-	// 									{/* Render the module component */}
-	// 									{React.createElement(module)}
-	// 								</motion.div>
-	// 							)}
-	// 					</AnimatePresence>
-		
-						
-	// 				</motion.div>
-	// 			</AnimatePresence>
-	// 		</div>
-	// 	);
 }
