@@ -34,20 +34,23 @@ export default function Home() {
 			<main
 				className={styles.main}
 				style={{
+					border: '10px solid pink',
 					width: '100%',
 					height: '100%',
-					border: '10px solid pink',
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
 				}}
 			>
-				
-				<motion.div drag={false} 
-					style={{
-						x,
-						y,
-						position: 'absolute'
-					}}
+				<motion.div
+					// drag={false}
+					// style={{
+					// 	x,
+					// 	y,
+					// 	position: 'absolute',
+					// }}
 					
-					> 
+				>
 					<Folder
 						name=""
 						directory=""
@@ -57,9 +60,6 @@ export default function Home() {
 						onMoveDiv={moveDivToPosition}
 					></Folder>
 
-					{/* <CameraContextProvider>
-					<CameraContent />
-				</CameraContextProvider> */}
 				</motion.div>
 			</main>
 		</div>

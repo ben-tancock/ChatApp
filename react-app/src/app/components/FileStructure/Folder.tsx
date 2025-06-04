@@ -6,9 +6,11 @@ import { getFolderParams } from './FileUtils';
 import File from './File';
 import { relative } from 'path';
 import React from 'react';
+import {folderMotionProps} from '@/app/animations';
+import customStyles from '@/app/custom.module.css';
 
 // import { useCamera } from '@/app/components/CameraContext'
-import { useCameraContext } from '../CameraContext/CameraContext';
+// import { useCameraContext } from '../CameraContext/CameraContext';
 
 
 
@@ -50,31 +52,22 @@ export default function Folder({
 
 	const getFolderIconText = () => {
 		return (
-			<div
-				style={{
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					maxWidth: '100px',
-					minWidth: '100px'
-				}}
-			>
+			<div className={customStyles.fileorfolder}>
 				<FaFolder
-					size={55}
+					size={70}
 					onClick={(e) => {
 						toggleFolder();
 						e.stopPropagation();
 					}}
 					style={{ cursor: 'pointer' }}
 				></FaFolder>
-				<p style={{ fontSize: '1.1em', textAlign: 'center', margin: 0 }}>
+				<p className={customStyles.fileorfoldertext}>
 					{name.length === 0 ? 'Folder' : name}
 				</p>
 			</div>
 		);
 	};
 
-	// console.log('FOLDERPARAMS: ' + JSON.stringify(folderParams));
 	const getFolderContents = () =>
 		folderParams.map((file, index) => {
 			// console.log("TEST FOLDER PARAMS MAP!!!");
@@ -142,82 +135,55 @@ export default function Folder({
 
 	const [isOpen, setIsOpen] = useState(false);
 
-	// const { panTo } = useCameraContext();
 	const toggleFolder = () => {
 		console.log('TEST TOGGLE FOLDER');
 		setIsOpen((openState) => !openState);
-		if(coords){
-			onMoveDiv?.(coords.x, coords.y);
-		}
+		// if(coords){
+		// 	onMoveDiv?.(coords.x, coords.y);
+		// }
 	};
 
-	return (
-		<div
-			style={{
-				display: 'flex',
-			}}
-		>
-			<div
-				style={{
-					position: 'static', // Parent folder is the positioning context
-					// display: 'inline-block', // Prevent the parent folder from stretching
-					// margin: '10px',
-					// marginBottom: '50px',
-					border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
-					// height: '100px',
-					// width: '100px',
-					// display:
-					// 	'flex' /* or flex/inline-block/grid, depending on your layout */,
-					// flexDirection: 'row',
-					// alignItems: 'flex-start',
-					// width:'auto',    /* expands to fit content unless constrained */
-					// height:'auto',   /* expands to fit content unless constrained */
-					// overflow: 'visible' /* ensures content isn't clipped */,
-					// top: coords ? coords.y : 0,
-					// left: coords ? coords.x : 0,
-					// minWidth: '100px',
-					// minHeight: '100px',
-					width: 'auto',
-					height: 'auto',
-					// transform: `translate(${coords ? coords.x : 0}px, ${
-					// 	coords ? coords.y : 0
-					// }px)`,
-				}}
-			>
-				{(parentOpen || isFirst) && getFolderIconText()}
-			</div>
-			<div>
-				<AnimatePresence>
-					{(parentOpen || isFirst) && (
-						<motion.div
-							// key={key}
-							style={{
-								position: 'relative',
-								// height: '100%',
-								// width: '100%',
-								border: '7px solid grey',
+	
 
-								// maxWidth: '100px',
-								// zIndex: 0,
-								// display: 'flex',
-								// flexDirection: 'column',
-								// alignItems: 'flex-start',
-								// justifyContent: 'flex-start',
-								// alignItems: 'center',
-								// justifyContent: 'center',
-							}}
-							// initial={{ opacity: 0, x: -20 }}
-							// animate={{ opacity: 1, x: 0 }}
-							// exit={{ opacity: 0, x: -20 }}
-							// transition={{ duration: 0.5 }}
-						>
-							{/* folder icon and text  */}
-							{/* {getFolderIconText()} */}
-							{getFolderContents()}
-						</motion.div>
-					)}
-				</AnimatePresence>
-			</div>
-		</div>
+	return (
+		<AnimatePresence>
+			<motion.div
+				style={{
+					display: 'flex',
+				}}
+				layout="position"
+				{...folderMotionProps}
+			>
+				<div
+					style={{
+						position: 'static', // Parent folder is the positioning context
+						border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						justifyContent: 'center',
+
+						width: 'auto',
+					}}
+				>
+						{(parentOpen || isFirst) && getFolderIconText()}
+				</div>
+				<div>
+						{(parentOpen || isFirst) && (
+							<motion.div
+								// key={key}
+								style={{
+									position: 'relative',
+									border: '7px solid grey',
+								}}
+							>
+								{/* folder icon and text  */}
+								{/* {getFolderIconText()} */}
+								{getFolderContents()}
+							</motion.div>
+						)}
+				</div>
+			</motion.div>
+		</AnimatePresence>
 	);
 }

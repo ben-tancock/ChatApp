@@ -1,0 +1,12 @@
+.fileorfolder {
+	display: flex;
+	flex-direction: column;
+	align-items: left;
+	margin-left: 20px;
+}
+
+.fileorfoldertext {
+	font-size: 1.6em;
+	text-align: left;
+	margin: 0;
+}
