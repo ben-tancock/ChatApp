@@ -18,7 +18,7 @@ type Coords = {x: number, y: number}
 
 interface FolderProps {
 	name: string; // Folder name
-	key: string;
+	// key: string;
 	directory: string;
 	sizeOverride?: number; // can override original icon size
 	coords?: Coords;
@@ -52,12 +52,24 @@ export default function Folder({
 
 	const getFolderIconText = () => {
 		return (
-			<div className={customStyles.fileorfolder}>
+			<div
+				className={customStyles.fileorfolder}
+				style={{
+					position: 'static', // Parent folder is the positioning context
+					border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
+					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center',
+					justifyContent: 'center',
+
+					width: 'auto',
+				}}
+			>
 				<FaFolder
 					size={70}
 					onClick={(e) => {
 						toggleFolder();
-						e.stopPropagation();
+						// e.stopPropagation();
 					}}
 					style={{ cursor: 'pointer' }}
 				></FaFolder>
@@ -70,36 +82,20 @@ export default function Folder({
 
 	const getFolderContents = () =>
 		folderParams.map((file, index) => {
-			// console.log("TEST FOLDER PARAMS MAP!!!");
-			const radius = 2; // Radius of the semi-circle
-
-			// this makes sure the angle ends at π/2 because the +1 makes it so that angleStep will never be > π/2
-			// if folderParams == 0 nothing displays...
-			// if it has 1, angleStep = π/2, anything else it's < π/2
-			const angleStep = Math.PI / (folderParams.length + 1); // Divide the semi-circle into equal parts
-
-			const angle = -Math.PI / 2 + angleStep * (index + 1); // Start from -π/2 (top) and go to π/2 (bottom)
-			const newCoords = {
-				x: coords
-					? coords.x + radius * Math.cos(angle)
-					: radius * Math.cos(angle),
-				y: coords
-					? coords.y + radius * Math.sin(angle)
-					: radius * Math.sin(angle),
-			};
 
 			if (!file.name.endsWith('.tsx')) {
 				return (
 					<Folder
 						name={file.name}
-						key={file.dir}
+						// key={file.dir}
 						directory={file.dir}
-						coords={newCoords}
+						// coords={newCoords}
 						parentOpen={isOpen !== undefined ? isOpen : false}
-						onMoveDiv={onMoveDiv}
+						// onMoveDiv={onMoveDiv}
 					/>
 				);
-			} else {
+			} 
+			else {
 				const sanitizedDir = `.${file.dir.replace(
 					'src/app/components/FileStructure',
 					''
@@ -110,9 +106,9 @@ export default function Folder({
 						default: () => (
 							<File
 								name={file.name}
-								key={file.dir}
+								// key={file.dir}
 								module={exported.default}
-								coords={newCoords}
+								// coords={newCoords}
 								parentOpen={isOpen !== undefined ? isOpen : false}
 							/>
 						),
@@ -131,7 +127,6 @@ export default function Folder({
 			}
 		});
 
-	const initPosition = isFirst ? 'absolute' : 'relative';
 
 	const [isOpen, setIsOpen] = useState(false);
 
@@ -146,13 +141,13 @@ export default function Folder({
 	
 
 	return (
-		<AnimatePresence>
+		<AnimatePresence >
 			<motion.div
 				style={{
 					display: 'flex',
 				}}
 				layout="position"
-				{...folderMotionProps}
+				// {...folderMotionProps}
 			>
 				<div
 					style={{
@@ -166,23 +161,31 @@ export default function Folder({
 						width: 'auto',
 					}}
 				>
-						{(parentOpen || isFirst) && getFolderIconText()}
+					{(parentOpen || isFirst) && getFolderIconText()}
 				</div>
-				<div>
-						{(parentOpen || isFirst) && (
-							<motion.div
-								// key={key}
-								style={{
-									position: 'relative',
-									border: '7px solid grey',
-								}}
-							>
-								{/* folder icon and text  */}
-								{/* {getFolderIconText()} */}
-								{getFolderContents()}
-							</motion.div>
-						)}
-				</div>
+
+				{/* Folder Contents */}
+				{(parentOpen || isFirst) && ( 
+					<motion.div
+						style={{
+							// position: 'relative',
+							border: '7px solid grey',
+						}}
+					>
+						{/* folder icon and text  */}
+						{/* {getFolderIconText()} */}
+						{getFolderContents()}
+					</motion.div>
+				)}
+
+			{/* {	(parentOpen || isFirst) && (
+					<React.Suspense fallback={null}>
+						<motion.div style={{ border: '7px solid grey' }}>
+							{getFolderContents()}
+						</motion.div>
+					</React.Suspense>
+				)} */}
+				
 			</motion.div>
 		</AnimatePresence>
 	);

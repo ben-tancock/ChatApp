@@ -8,7 +8,7 @@ import React from 'react';
 
 // import { PanZoomProvider, PanZoom, useSafeGestures } from 'react-pan-and-zoom';
 import { useRef } from 'react';
-import { motion, useMotionValue } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue } from 'framer-motion';
 
 
 
@@ -42,25 +42,29 @@ export default function Home() {
 					justifyContent: 'center',
 				}}
 			>
-				<motion.div
-					// drag={false}
-					// style={{
-					// 	x,
-					// 	y,
-					// 	position: 'absolute',
-					// }}
-					
-				>
-					<Folder
-						name=""
-						directory=""
-						coords={{ x: 500, y: 250 }}
-						key="top"
-						isFirst={true}
-						onMoveDiv={moveDivToPosition}
-					></Folder>
+				<AnimatePresence>
+					<motion.div
+						// drag={false}
+						// style={{
+						// 	x,
+						// 	y,
+						// 	position: 'absolute',
+						// }}
+						layout
+						
+					>
+						<Folder
+							name=""
+							directory=""
+							coords={{ x: 500, y: 250 }}
+							key="top"
+							isFirst={true}
+							// onMoveDiv={moveDivToPosition}
+						></Folder>
 
-				</motion.div>
+					</motion.div>
+
+				</AnimatePresence>
 			</main>
 		</div>
 	);
