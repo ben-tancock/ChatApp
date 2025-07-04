@@ -52,31 +52,34 @@ export default function Folder({
 
 	const getFolderIconText = () => {
 		return (
-			<div
-				className={customStyles.fileorfolder}
-				style={{
-					position: 'static', // Parent folder is the positioning context
-					border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					justifyContent: 'center',
+			<AnimatePresence mode='wait'>
+				<motion.div
+					className={customStyles.fileorfolder}
+					style={{
+						position: 'static', // Parent folder is the positioning context
+						border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						justifyContent: 'center',
 
-					width: 'auto',
-				}}
-			>
-				<FaFolder
-					size={70}
-					onClick={(e) => {
-						toggleFolder();
-						// e.stopPropagation();
+						width: 'auto',
 					}}
-					style={{ cursor: 'pointer' }}
-				></FaFolder>
-				<p className={customStyles.fileorfoldertext}>
-					{name.length === 0 ? 'Folder' : name}
-				</p>
-			</div>
+					{...folderMotionProps}
+				>
+					<FaFolder
+						size={70}
+						onClick={(e) => {
+							toggleFolder();
+							// e.stopPropagation();
+						}}
+						style={{ cursor: 'pointer' }}
+					></FaFolder>
+					<p className={customStyles.fileorfoldertext}>
+						{name.length === 0 ? 'Folder' : name}
+					</p>
+				</motion.div>
+			</AnimatePresence>
 		);
 	};
 
@@ -87,11 +90,8 @@ export default function Folder({
 				return (
 					<Folder
 						name={file.name}
-						// key={file.dir}
 						directory={file.dir}
-						// coords={newCoords}
 						parentOpen={isOpen !== undefined ? isOpen : false}
-						// onMoveDiv={onMoveDiv}
 					/>
 				);
 			} 
@@ -118,7 +118,7 @@ export default function Folder({
 				return (
 					<React.Suspense
 						key={file.key}
-						fallback={<div>Loading...</div>}
+						fallback={null}
 						// key={file.key}
 					>
 						<LazyFile />
@@ -141,51 +141,66 @@ export default function Folder({
 	
 
 	return (
-		<AnimatePresence >
+		<AnimatePresence mode="wait">
 			<motion.div
 				style={{
 					display: 'flex',
 				}}
 				layout="position"
-				// {...folderMotionProps}
+				
 			>
-				<div
-					style={{
-						position: 'static', // Parent folder is the positioning context
-						border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
-						display: 'flex',
-						flexDirection: 'column',
-						alignItems: 'center',
-						justifyContent: 'center',
-
-						width: 'auto',
-					}}
-				>
-					{(parentOpen || isFirst) && getFolderIconText()}
-				</div>
+				<AnimatePresence mode="wait">
+					{(parentOpen || isFirst) && (
+						<motion.div
+							className={customStyles.fileorfolder}
+							style={{
+								position: 'static',
+								border: isFirst ? '10px solid red' : '8px solid green',
+								display: 'flex',
+								flexDirection: 'column',
+								alignItems: 'center',
+								justifyContent: 'center',
+								width: 'auto',
+							}}
+							{...folderMotionProps}
+							key={name} // or another unique key
+						>
+							<FaFolder
+								size={70}
+								onClick={toggleFolder}
+								style={{ cursor: 'pointer' }}
+							/>
+							<p className={customStyles.fileorfoldertext}>
+								{name.length === 0 ? 'Folder' : name}
+							</p>
+						</motion.div>
+					)}
+				</AnimatePresence>
 
 				{/* Folder Contents */}
-				{(parentOpen || isFirst) && ( 
-					<motion.div
-						style={{
-							// position: 'relative',
-							border: '7px solid grey',
-						}}
-					>
-						{/* folder icon and text  */}
-						{/* {getFolderIconText()} */}
-						{getFolderContents()}
-					</motion.div>
-				)}
+				<AnimatePresence mode="wait">
+					{(parentOpen || isFirst) && (
+						<motion.div
+							style={{
+								// position: 'relative',
+								border: '7px solid grey',
+							}}
+							
+						>
+							{/* folder icon and text  */}
+							{/* {getFolderIconText()} */}
+							{getFolderContents()}
+						</motion.div>
+					)}
+				</AnimatePresence>
 
-			{/* {	(parentOpen || isFirst) && (
+				{/* {	(parentOpen || isFirst) && (
 					<React.Suspense fallback={null}>
 						<motion.div style={{ border: '7px solid grey' }}>
 							{getFolderContents()}
 						</motion.div>
 					</React.Suspense>
 				)} */}
-				
 			</motion.div>
 		</AnimatePresence>
 	);

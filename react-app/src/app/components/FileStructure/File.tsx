@@ -4,6 +4,14 @@ import React, { ReactNode, useState, lazy } from 'react';
 import { getDirectories } from '@/hooks/directoryHook';
 import { folderMotionProps } from '@/app/animations';
 import customStyles from '@/app/custom.module.css';
+import { exit } from 'process';
+import { div } from 'motion/react-client';
+
+import Paper from '@mui/material/Paper';
+import Box from '@mui/material/Box';
+
+import IconButton from '@mui/material/IconButton';
+import CloseIcon from '@mui/icons-material/Close';
 
 
 type Coords = { x: number; y: number };
@@ -50,41 +58,88 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 	const { directories, loadingDirs, errorDirs } = getDirectories(name);
 
 	return (
-		<AnimatePresence>
-			<motion.div
-				style={{
-					display: 'flex',
-					// border: '8px solid green', // Medium thick grey border
-					// width: 'auto',
-					// height: 'auto',
-				}}
-				layout="position"
-				// {...folderMotionProps}
-			>
-				<div
+		<div>
+			<AnimatePresence mode="wait">
+				<motion.div
 					style={{
-						position: 'static', // Parent folder is the positioning context
 						display: 'flex',
-						flexDirection: 'column',
-						alignItems: 'center',
-						justifyContent: 'center',
-						border: '8px solid green', // Medium thick grey border
-						width: 'auto',
 					}}
+					layout="position"
+					{...folderMotionProps}
 				>
-					{parentOpen && getFileIconText()}
-				</div>
+					<div
+						style={{
+							position: 'static',
+							display: 'flex',
+							flexDirection: 'column',
+							alignItems: 'center',
+							justifyContent: 'center',
+							border: '8px solid green',
+							width: 'auto',
+						}}
+					>
+						{parentOpen && getFileIconText()}
+					</div>
+				</motion.div>
+			</AnimatePresence>
 
-				{/* Folder Contents */}
-
+			<AnimatePresence mode="wait">
 				{isOpen && (
-					
-					<motion.div style={{ border: 'solid blue' }}>
-						{/* Render the module component */}
-						{module ? React.createElement(module) : null}
+					<motion.div
+						key="file-contents"
+						initial={{ opacity: 0, x: -40 }}
+						animate={{ opacity: 1, x: 0 }}
+						exit={{ opacity: 0, x: -40 }}
+						transition={{ duration: 0.3 }}
+						style={{
+							position: 'fixed',
+							left: 0,
+							top: 0,
+							minWidth: '25vw',
+							height: '100vh',
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							zIndex: 1300,
+						}}
+					>
+						<Paper
+							elevation={6}
+							sx={{
+								width: '100%',
+								minHeight: '60vh',
+								borderRadius: 3,
+								p: 4,
+								boxShadow: 6,
+								display: 'flex',
+								flexDirection: 'column',
+								alignItems: 'center',
+								justifyContent: 'center',
+								background: '#fff',
+								position: 'relative',
+								marginLeft: '5vh'
+							}}
+						>
+							{/* Render the module component */}
+							{module ? React.createElement(module) : null}
+
+							<IconButton
+								aria-label="close"
+								onClick={() => setIsOpen(false)}
+								sx={{
+									position: 'absolute',
+									top: 12,
+									right: 12,
+									color: (theme) => theme.palette.grey[500],
+								}}
+								size="large"
+							>
+								<CloseIcon />
+							</IconButton>
+						</Paper>
 					</motion.div>
 				)}
-			</motion.div>
-		</AnimatePresence>
+			</AnimatePresence>
+		</div>
 	);
 }

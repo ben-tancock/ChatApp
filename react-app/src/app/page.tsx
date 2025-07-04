@@ -22,12 +22,12 @@ export default function Home() {
 	const y = useMotionValue(0);
 	
 	// Handler to move the motion.div
-	function moveDivToPosition(newX: number, newY: number) {
-		console.log("newX: " + newX);
-		console.log('newY: ' + newY);
-		x.set(newX);
-		y.set(newY);
-	}
+	// function moveDivToPosition(newX: number, newY: number) {
+	// 	console.log("newX: " + newX);
+	// 	console.log('newY: ' + newY);
+	// 	x.set(newX);
+	// 	y.set(newY);
+	// }
 
 	return (
 		<div className={styles.page} style={{ border: '10px solid green' }}>
