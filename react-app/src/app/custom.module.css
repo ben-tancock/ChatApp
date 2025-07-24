@@ -1,8 +1,8 @@
 .fileorfolder {
 	display: flex;
 	flex-direction: column;
-	align-items: left;
-	margin-left: 20px;
+	align-items: flex-start !important;
+	margin-left: 20px !important;
 }
 
 .fileorfoldertext {

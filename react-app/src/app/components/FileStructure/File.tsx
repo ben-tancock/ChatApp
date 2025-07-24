@@ -74,7 +74,7 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 							flexDirection: 'column',
 							alignItems: 'center',
 							justifyContent: 'center',
-							border: '8px solid green',
+							border: '8px solid transparent',
 							width: 'auto',
 						}}
 					>

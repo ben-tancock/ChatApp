@@ -57,11 +57,11 @@ export default function Folder({
 					className={customStyles.fileorfolder}
 					style={{
 						position: 'static', // Parent folder is the positioning context
-						border: isFirst ? '10px solid red' : '8px solid green', // Medium thick grey border
+						border: isFirst ? '10px solid red' : '8px solid transparent', // Medium thick grey border
 						display: 'flex',
 						flexDirection: 'column',
-						alignItems: 'center',
-						justifyContent: 'center',
+						alignItems: 'flex-start',
+						justifyContent: 'left',
 
 						width: 'auto',
 					}}
@@ -155,7 +155,7 @@ export default function Folder({
 							className={customStyles.fileorfolder}
 							style={{
 								position: 'static',
-								border: isFirst ? '10px solid red' : '8px solid green',
+								border: isFirst ? '8px solid transparent' : '8px solid transparent',
 								display: 'flex',
 								flexDirection: 'column',
 								alignItems: 'center',
@@ -183,7 +183,7 @@ export default function Folder({
 						<motion.div
 							style={{
 								// position: 'relative',
-								border: '7px solid grey',
+								border: '7px solid transparent',
 							}}
 							
 						>
