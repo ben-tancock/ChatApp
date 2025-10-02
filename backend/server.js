@@ -86,6 +86,25 @@ const path = require('path');
 const app = express();
 app.use(cors());
 app.use(express.json());
+// const swaggerDocument = require('./swagger.json');
+
+// app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+const swaggerUi = require('swagger-ui-express'); // Add this
+const swaggerJsdoc = require('swagger-jsdoc');
+const options = {
+  definition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'Hello World',
+      version: '1.0.0',
+    },
+  },
+  apis: ['./server.js'], // files containing annotations as above
+};
+
+const openapiSpecification = swaggerJsdoc(options);
+app.use('/', swaggerUi.serve, swaggerUi.setup(openapiSpecification));
+
 
 const config = {
     server: 'localhost', // Replace with your instance name
@@ -102,18 +121,43 @@ const config = {
 let pool; // Declare the connection pool globally
 
 // Initialize the database connection
-async function initializeDatabase() {
-    try {
-        console.log("Connecting to the database...");
-        pool = await sql.connect(config);
-        console.log("Database connected successfully!");
-    } catch (err) {
-        console.error("Database connection failed:", err);
-        process.exit(1); // Exit the process if the database connection fails
-    }
-}
+// async function initializeDatabase() {
+//     try {
+//         console.log("Connecting to the database...");
+//         pool = await sql.connect(config);
+//         console.log("Database connected successfully!");
+//     } catch (err) {
+//         console.error("Database connection failed:", err);
+//         process.exit(1); // Exit the process if the database connection fails
+//     }
+// }
 
 // Example route to query the database
+
+
+/**
+ * @swagger
+ * /api/users:
+ *   get:
+ *     summary: Get all users
+ *     description: Retrieves all users from the USRMST table
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: integer
+ *                   name:
+ *                     type: string
+ *       500:
+ *         description: Database query failed
+ */
 app.get("/api/users", async (req, res) => {
     try {
         const result = await pool.request().query("SELECT * FROM USRMST");
@@ -124,6 +168,25 @@ app.get("/api/users", async (req, res) => {
     }
 });
 
+
+/**
+ * @swagger
+ * /api/directories:
+ *   get:
+ *     summary: Get all directories
+ *     description: Retrieves all directories from the FileStructure/Folders path
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: string
+ *       500:
+ *         description: Failed to read directories
+ */
 app.get('/api/directories', async (req, res) => {
     const FOLDERS_PATH = path.join(
         process.cwd(),
@@ -150,6 +213,32 @@ app.get('/api/directories', async (req, res) => {
     }
 });
 
+
+/**
+ * @swagger
+ * /api/directories/{folderName}:
+ *   get:
+ *     summary: Get directory contents
+ *     description: Retrieves contents of a specific directory
+ *     parameters:
+ *       - in: path
+ *         name: folderName
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Name of the folder to explore
+ *     responses:
+ *       200:
+ *         description: Successful response
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: string
+ *       500:
+ *         description: Failed to read directories
+ */
 app.get('/api/directories/:folderName', async (req, res) => {
 	const { folderName } = req.params;
 
@@ -209,5 +298,5 @@ app.get('/api/directories/:folderName', async (req, res) => {
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, async () => {
     console.log(`Server running on port ${PORT}`);
-    await initializeDatabase(); // Initialize the database connection when the server starts
+    // await initializeDatabase(); // Initialize the database connection when the server starts
 });

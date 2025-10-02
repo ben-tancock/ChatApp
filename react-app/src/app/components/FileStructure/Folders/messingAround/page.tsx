@@ -1,3 +1,5 @@
+'use client'
+
 import Counter from '@/app/Counter';
 import { useState } from 'react';
 
