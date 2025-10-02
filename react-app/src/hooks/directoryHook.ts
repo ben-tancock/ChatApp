@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { fetchDirectories } from "../api/Directories"
 import { User } from "@/types/types";
 
-export function getDirectories(filename: string) {
+export function useDirectories(filename: string) {
   const [directories, setDirectories] = useState([]);
   const [loadingDirs, setLoading] = useState(true);
   const [errorDirs, setError] = useState<string | null>(null);
@@ -19,7 +19,7 @@ export function getDirectories(filename: string) {
 		setError(err.message);
 		setLoading(false);
 	  });
-  }, []);
+  }, [encodedFilename]);
 
   return { directories, loadingDirs, errorDirs };
 }

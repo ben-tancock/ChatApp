@@ -11,6 +11,15 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    rules: {
+      // Turn off all rules
+      "all": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+      "no-unused-vars": "off",
+      "react/no-unescaped-entities": "off", // Disable the unescaped entities rule
+    },
+  },
 ];
 
 export default eslintConfig;

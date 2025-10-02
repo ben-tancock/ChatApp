@@ -202,3 +202,121 @@ but only have access to shifts per week and wage cap
 looking toe xpain, multi vertical (outside of healthcare, itno edu?)
 
 clear poroblem stmt with task givne
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+NEW INTERVIEW: BOOMERANG
+##################################################################################################################################################################################################
+
+What ended up being asked:
+- setting up messaging service, just a tech demo: how would we start?
+- SQL backend
+- tables for: messaging history, users, friends, ...
+- "database table for storing messages is fine"
+
+Q: when I click a friend of mine our conversation pops up. what is the data flow?
+Q: like how does the recipient know the message is sent? what happens? how is the users messages refreshed? is something listening?
+
+
+Software Engineer (Full-Stack)
+$100k – $150k CAD
+About the job
+At Boomerang, we’re on a mission to revolutionize how employers stay connected with their former colleagues. We believe relationships matter and are here to provide a simple, affordable, and automated solution that keeps those connections alive. We are a seed-stage company (~ $12M in venture capital from Tier 1 funds) that has assembled some of the best builders, designers, and product minds to reimagine the future of work.
+
+We're seeking a Software Engineer to join our Toronto office as one of our first fifteen hires. This is an opportunity to join us on the ground floor, working alongside seasoned founders with a track record of successful companies. As a pivotal member of our growing team, you'll have the chance to make a significant impact and contribute to our collective vision.
+
+About the Role
+
+As a Software Engineer, you will work on our engineering team on a broad range of technologies, developing features on the entire stack. We are looking for a motivated self-starting person that is willing to take on big challenges. You must also be an empathetic team member, who works well in a team environment and values communication and collaboration. Here are some of the things you’ll be doing:
+
+Build reliable and scalable back-end functionality and APIs to power our front-end clients
+Build beautiful front-end experiences
+Make tweaks and improvements to our AI algorithms
+Participate in the whole lifecycle of code, design, development, review, deployment, and testing
+Skills and Experience
+
+Bachelor's degree in Computer Science, Computer Engineering, or other related field
+2 - 3 years of experience
+Kotlin, Spring Boot
+React
+MySQL
+Python, AWS
+Docker
+Experience working with remote teams
+Note: Not all of these technologies are required, if you have a subset of these we would love to talk to you!
+Flexibility and Logistics:
+
+Location
+Toronto (1 day per week)
+
+Compensation
+CAD $100k - $150k annually, depending on experience
+
+Our Values
+
+We believe values aren't just a top-down process but a collective effort. Our values: integrity, balance, growth, and results, guide us in decision-making and shape our behavior. We speak our truth, keep our promises, and trust each other. We embrace failure, curiosity, and continuous improvement. We ask questions without fear of judgment. We value harmony within ourselves, our team, and our community because we understand that it leads to better results. We look at outcomes over outputs and enjoy working hard (and having fun) together.
+
+How We Work
+
+At Boomerang, we are here to learn and become better leaders, managers, and people. You are encouraged to spend 80% of your time on core projects and 20% on innovation activities that pique your interests (including things outside of work). We enforce no meeting Fridays to allow time for these projects.
+
+
+##################################################################################################################################################################################################
+
+
+Kotlin: friendlier alternative to java, has type inference, ...
+
+
+React: I'm making a project right now, I've used Angular too... lots of experience with Javascript/Typescript (Hyalto, iSight)
+
+MySQL: Experience at previous job -- had to write DB upgrade scripts, make queries updating the database for testing, cloning DBs / importing, etc.
+
+Python AWS: experience at Hyalto -- Kubernetes, EKS, node management, IAM roles (things wouldn't delete because this wasn't set correctly)
+
+Docker: also Hyalto, SSHing into docker containers, ...
+
+Remote teams: nearly all the time
+
+Engineering questions:
+Authenitcation -- OAuth, Cognito (amazon service), a database table with user profiles storing 
+AWS: MAKING SURE PERMISSIONS WERE SET CORRECTLY, S3 buckets shouldnt be pulbically available for example
+Building environments: using TERRAFORM or some other equivalent -- new devs should be able to start up their own environment easily, same with new customers
+
+Logging: we used log4j at our old place
+
+Things I might answer strong on:
+- lint for enforcing best practices
+- Oauth
+- S3 buckets for files, images etc., RDS for MySQL for everything else (SQL needs INDEXING)
+- some kind of caching strategy: I know we used RabbitMQ for this (or redis?), need multiple queues: high/low priority, pub/sub system
+
+
+
+
+CI/CD:
+- unit tests
+- Jenkins, setting up pipelines (which run unit tests among other things, minify files, WAR file creation when merged)
+
+
+Interview OVER what I LEARNED:
+- I NEED TO PRACTICE MORE FOR ARCHITECT QUESTIONS!
+- MAKE MY OWN SHIT!!!
+- At Hyalto we used SHORT POLLING which sucks!!!
+- for something like a messaging app you'd probably use web sockets, long polling for a demo
+- the messaging service could live in a lambda function for a demo, would definitely live outside the main app. probably in a container that's running 24/7 listening
+- 

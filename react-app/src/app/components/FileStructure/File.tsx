@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaFileAlt, FaFolder } from 'react-icons/fa';
 import React, { ReactNode, useState, lazy } from 'react';
-import { getDirectories } from '@/hooks/directoryHook';
+import { useDirectories } from '@/hooks/directoryHook';
 import { folderMotionProps } from '@/app/animations';
 import customStyles from '@/app/custom.module.css';
 import { exit } from 'process';
@@ -55,7 +55,7 @@ export default function File({ name, sizeOverride, coords, module, parentOpen }:
 	};
 
 	// we're passing in /Folder
-	const { directories, loadingDirs, errorDirs } = getDirectories(name);
+	const { directories, loadingDirs, errorDirs } = useDirectories(name);
 
 	return (
 		<div>

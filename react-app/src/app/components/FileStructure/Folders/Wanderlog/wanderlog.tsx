@@ -16,7 +16,7 @@ export default function wanderlog() {
 				
 					title: string,
 					completed: boolean,
-					dueDate: string // in ISO format, e.g., "2025-06-30" <br />
+					dueDate: string // in ISO format, e.g., &quot;2025-06-30&quot; <br />
 
 
 					The function should return an object summarizing the tasks like this:
@@ -74,9 +74,9 @@ function generateTaskSummary(taskArr: Task[]) : ReturnObj{
 	};
 
 
-	var summaryTotalTasks = 0;
-	var summaryCompletedTasks = 0;
-	var summaryOverdueTasks = 0;
+	let summaryTotalTasks = 0;
+	let summaryCompletedTasks = 0;
+	let summaryOverdueTasks = 0;
 
 	taskArr.forEach((e) => {
 		summaryTotalTasks++;

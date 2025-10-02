@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaFolder } from 'react-icons/fa';
 import { ReactNode, useState } from 'react';
-import { getDirectories } from '@/hooks/directoryHook';
+import { useDirectories } from '@/hooks/directoryHook';
 import { getFolderParams } from './FileUtils';
 import File from './File';
 import { relative } from 'path';
@@ -44,9 +44,9 @@ export default function Folder({
 		? directory.replace('src/app/components/FileStructure/Folders/', '')
 		: '';
 
-	// need to pass getDirectories a path that contains everything after .../Folders/
+	// need to pass useDirectories a path that contains everything after .../Folders/
 	const { directories, loadingDirs, errorDirs } =
-		getDirectories(sanitizedFolderDir);
+		useDirectories(sanitizedFolderDir);
 
 	const folderParams = getFolderParams(directories);
 
@@ -89,6 +89,7 @@ export default function Folder({
 			if (!file.name.endsWith('.tsx')) {
 				return (
 					<Folder
+						key={file.key || file.name}
 						name={file.name}
 						directory={file.dir}
 						parentOpen={isOpen !== undefined ? isOpen : false}
