@@ -1,63 +1,18 @@
-// const sql = require('mssql');
-
-// // backend/server.js
-// const express = require("express");
-// const cors = require("cors");
-// const usersRoutes = require("./routes/usrmst");
-
-// require("dotenv").config();
-
-// const app = express();
-// app.use(cors());
-// app.use(express.json());
-
-// app.use("/api/users", usersRoutes);
-
-// const PORT = process.env.PORT || 5000;
-// app.listen(PORT, () => {
-//   console.log(`Server running on port ${PORT}`);
-// });
-
-
-
-// const config = {
-//     server: 'localhost', // Replace with your instance name
-//     user: 'test',
-//     password: 'pa55w0rd',
-//     database: 'ReactDatabase',
-//     options: {
-//         encrypt: false,
-//         trustServerCertificate: true
-//     },
-//     port: 1433
-// };
-
-
-// async function connectAndQuery() {
-//     try {
-// 		console.log("TEST");
-//         // connect to database
-//         const pool = await sql.connect(config);
-        
-//         // run a simple query
-//         const result = await pool.request().query('SELECT * FROM USRMST');
-        
-//         console.log('Query Results:', result.recordset);
-
-//         // close the connection
-//         await sql.close();
-//     } catch (err) {
-//         console.error('SQL error', err);
-//     }
-// }
-
-// connectAndQuery();
-
 const sql = require('mssql');
 const express = require("express");
 const cors = require("cors");
+const http = require("http");
+const socketIo = require("socket.io");
+const { dbHelpers, setupDatabaseListener } = require("./db");
 require("dotenv").config();
 
+
+
+
+
+
+
+// Keep your existing API routes for directories (they look useful!)
 const fs = require('fs');
 const path = require('path');
 
@@ -86,9 +41,7 @@ const path = require('path');
 const app = express();
 app.use(cors());
 app.use(express.json());
-// const swaggerDocument = require('./swagger.json');
 
-// app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 const swaggerUi = require('swagger-ui-express'); // Add this
 const swaggerJsdoc = require('swagger-jsdoc');
 const options = {
@@ -103,7 +56,7 @@ const options = {
 };
 
 const openapiSpecification = swaggerJsdoc(options);
-app.use('/', swaggerUi.serve, swaggerUi.setup(openapiSpecification));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapiSpecification));
 
 
 const config = {
@@ -294,9 +247,113 @@ app.get('/api/directories/:folderName', async (req, res) => {
 	}
 });
 
-// Start the server
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// 01/05/2026 -- adding socket.io to handle chat-room stuff: need live updates when message database is updated, bi-directional communication, etc. //
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// Middleware
+// app.use(cors());
+// app.use(express.json());
+
+const server = http.createServer(app);
+
+// Setup Socket.io with CORS
+const io = socketIo(server, {
+  cors: {
+    origin: "http://localhost:3000", // React app URL
+    methods: ["GET", "POST"]
+  }
+});
+
+
+// Import routes
+const messagesRoutes = require("./routes/messages");
+
+// Use routes
+app.use("/api/messages", messagesRoutes);
+
+// Setup database listener once (not per connection)
+setupDatabaseListener(io);
+
+// setupDatabaseListener will emit 'messages_updated' when
+// messages table has update/insert/delete event
+// TODO: include logic to check if the cached results we have differ from the "new" ones
+// if nothing actually changed (really old message was edited or something) don't update
+io.on('messages_updated', async (data) => {
+  console.log("TEST messages_updated");
+  io.emit("refresh_messages");
+});
+
+// Socket.io connection handling
+io.on("connection", (socket) => {
+  console.log(`User connected: ${socket.id}`);
+
+  // Join a room (for future multi-room support)
+  socket.on("join_room", (data) => {
+    const { username, room } = data;
+    socket.join(room);
+    console.log(`${username} joined room: ${room}`);
+    
+    // Update user's last seen
+    dbHelpers.addUser(username).catch(console.error);
+    
+    // Notify others in the room
+    socket.to(room).emit("user_joined", { 
+      username, 
+      message: `${username} joined the chat`,
+      timestamp: new Date().toISOString()
+    });
+  });
+
+
+
+  // Handle new messages
+  socket.on("send_message", async (data) => {
+    console.log("TEST SEND MESSAGE!!!" + data);
+    try {
+      const { username, message} = data;
+      console.log("username: " + username);
+      console.log("message: " + message);
+      
+      // Save message to database
+      const savedMessage = await dbHelpers.addMessage(username, message);
+      
+      // Broadcast to all clients in the room (including sender)
+      io.to().emit("receive_message", savedMessage);
+      
+    } catch (error) {
+      console.error("Error handling message:", error);
+      socket.emit("error", { message: "Failed to send message" });
+    }
+  });
+
+
+
+
+
+  // Handle user typing (optional feature)
+  socket.on("typing", (data) => {
+    socket.to(data.room).emit("user_typing", {
+      username: data.username,
+      isTyping: data.isTyping
+    });
+  });
+
+  // Handle disconnection
+  socket.on("disconnect", () => {
+    console.log(`User disconnected: ${socket.id}`);
+  });
+});
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// end socket.io stuff /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+// Start the server with Socket.io support
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, async () => {
+server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
-    // await initializeDatabase(); // Initialize the database connection when the server starts
+    console.log(`Socket.io enabled for real-time messaging`);
 });
