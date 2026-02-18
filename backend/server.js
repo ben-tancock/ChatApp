@@ -7,11 +7,6 @@ const { dbHelpers, setupDatabaseListener } = require("./db");
 require("dotenv").config();
 
 
-
-
-
-
-
 // Keep your existing API routes for directories (they look useful!)
 const fs = require('fs');
 const path = require('path');
@@ -251,10 +246,6 @@ app.get('/api/directories/:folderName', async (req, res) => {
 // 01/05/2026 -- adding socket.io to handle chat-room stuff: need live updates when message database is updated, bi-directional communication, etc. //
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// Middleware
-// app.use(cors());
-// app.use(express.json());
-
 const server = http.createServer(app);
 
 // Setup Socket.io with CORS
@@ -305,8 +296,6 @@ io.on("connection", (socket) => {
     });
   });
 
-
-
   // Handle new messages
   socket.on("send_message", async (data) => {
     console.log("TEST SEND MESSAGE!!!" + data);
@@ -327,16 +316,39 @@ io.on("connection", (socket) => {
     }
   });
 
-
-
-
-
   // Handle user typing (optional feature)
   socket.on("typing", (data) => {
     socket.to(data.room).emit("user_typing", {
       username: data.username,
       isTyping: data.isTyping
     });
+  });
+
+  socket.on("user_authenticate", (data) => {
+    console.log("TEST USER AUTHENTICATION: " + data.username + " " + data.password);
+    const authResult = dbHelpers.authenticateUser(data.username, data.password);
+    socket.emit("auth_result", authResult);
+  });
+
+  // On user login, store the user (if they don't already exist)
+  // handles user login process
+  // first checks if the user exists: if it does, authenticate. if not, store new user data
+  socket.on("user_login", async (newUser) => {
+    console.log("TEST USER LOGIN: " + newUser.username + ' ' + newUser.password);
+    try {
+      let existingUser = await dbHelpers.checkForUser(newUser.username);
+      if(existingUser.rows.length == 0){ // if the username isn't found, add new user data to DB and log in
+        await dbHelpers.addUser(newUser.username, newUser.password).catch(console.error);
+        socket.emit("logged_in", true);
+      } else { // otherwise authenticate the user (check if pw matches db pw). isAuthenticated will be false if pw doesn't match
+        existingUser = existingUser.rows[0];
+        const isAuthenticated = await dbHelpers.authenticateUser(existingUser.password, newUser.password);
+        socket.emit("logged_in", isAuthenticated);
+      }
+    } catch (err){
+      console.error("Login error:" + err);
+      socket.emit("logged_in", false);
+    }
   });
 
   // Handle disconnection
@@ -348,8 +360,6 @@ io.on("connection", (socket) => {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // end socket.io stuff /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
 
 // Start the server with Socket.io support
 const PORT = process.env.PORT || 5000;

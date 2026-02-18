@@ -41,6 +41,7 @@ async function initializeTables() {
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         username TEXT UNIQUE NOT NULL,
+        password TEXT UNIQUE NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
@@ -117,6 +118,15 @@ const dbHelpers = {
     //   });
   },
 
+  // Add or update user
+  addUser: async(username, password) => {
+      console.log("TEST ADDUSER");
+      const query = `INSERT INTO users (username, password, last_seen) VALUES ($1, $2, CURRENT_TIMESTAMP)`;
+      const result = await pool.query(query, [username, password]);
+      return result;
+  },
+
+
   // Get a specific message by ID
   getMessageById: async(id) => {
     const query = `SELECT id, username, message, timestamp FROM messages WHERE id = $1`;
@@ -124,21 +134,35 @@ const dbHelpers = {
     return result;
   },
 
-  // Add or update user
-  addUser: async(username) => {
-      const query = `INSERT OR REPLACE INTO users (username, last_seen) VALUES ($1 CURRENT_TIMESTAMP)`;
-      const result = await pool.query(query);
-      return result;
+  // check if username exists in the DB
+  // returns an object of all user records with matching username, if any are found
+  // there should only be 1 user per username, we should implement something when more than 1 are found maybe?
+  checkForUser: async(username) => {
+    const usernameQuery = `SELECT * FROM users WHERE username = $1`;
+    const usernameOccurrences = await pool.query(usernameQuery, [username]);
+    console.log("USERNAMEOCCURENCES: " + usernameOccurrences.rows.length);
+
+    return usernameOccurrences;
   },
+
+  // check if password matches for user with username found in the db
+  authenticateUser: async(existingUserPassword, newPassword) => {
+    console.log("TEST AUTHENTICATION");
+  
+    // PLACEHOLDER: need to implement proper encryption/decryption/hashing etc.
+    console.log("testing password comparison: " + existingUserPassword + " " + newPassword);
+    return existingUserPassword === newPassword;
+  },
+
 
   // Get active users (seen in last hour)
   getActiveUsers: async() => {
-    
       const query = `SELECT username, last_seen FROM users WHERE last_seen > datetime('now', '-1 hour') ORDER BY last_seen DESC`;
       const result = await pool.query(query);
       return result;
   }
-};
+
+}; // END OF DATABASE HELPER METHODS
 
 const setupDatabaseListener = (io) => {
   pool.connect((err, client, release) => {

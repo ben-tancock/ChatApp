@@ -21,9 +21,19 @@ interface ChatRoomProps {
   room?: string;
 }
 
+// TODO: 
+// - store users in DB
+// - implement passwords for users (implement hashing, encryption/decryption, etc.)
+// - retrieve existing user if logging in
+// - update timestamps in chatroom to have dates
+// - update usrmst table to have values you want (don't need last seen, need password)
+// - update adduser functions to reflect new table
+
+// TO RUN DOCKER CONTAINER:
+// docker run --name postgres -e POSTGRES_PASSWORD=password -p 5432:5432 -d postgres
 export default function ChatRoom(userObj : ChatRoomProps){
-  //////////////////////////////////////////////////////////////////////////////////////////////
-	// LOGIN STUFF ///////////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////////////////////////////////////////////////////////////////
+	//////////////////////////////////// LOGIN STUFF /////////////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////
 
 	// Login state management
@@ -40,12 +50,11 @@ export default function ChatRoom(userObj : ChatRoomProps){
 	const handleLogout = () => {
 		setIsLoggedIn(false);
 		setCurrentUser('');
+		window.location.reload();
 	};
 
-
-
 	//////////////////////////////////////////////////////////////////////////////////////////////
-	// LOGIN STUFF ///////////////////////////////////////////////////////////////////////////////
+	////////////////////////////////////// END LOGIN STUFF ///////////////////////////////////////
 	//////////////////////////////////////////////////////////////////////////////////////////////
 
 	// don't think I want to implement room yet...
@@ -58,7 +67,8 @@ export default function ChatRoom(userObj : ChatRoomProps){
 	// const { socket, messages, connected, sendMessage, joinRoom } = useSocket(room);
 
 	const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:5000';
-	const newSocket = io(SERVER_URL);
+	// const newSocket = io(SERVER_URL);
+	let newSocket = useRef<Socket | null>(null);
 
 	// need to have HTMLTextAreaElement to get .value from current object
 	const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -91,7 +101,16 @@ export default function ChatRoom(userObj : ChatRoomProps){
 
 	// Load messages when component mounts
 	useEffect(() => {
+		console.log("test useEffect");
+		newSocket.current = io(SERVER_URL);
 		loadExistingMessages(room);
+		newSocket.current.on("messages_updated", (data) => {
+			// Handle the updated messages
+			// should probably just have the server include the messages in data instead of this...
+			loadExistingMessages(room);
+		});
+
+		
 	}, []);
 
 	const handleSendMessage = () => {
@@ -101,7 +120,7 @@ export default function ChatRoom(userObj : ChatRoomProps){
 		}
 		console.log("test sendclick: " + text);
 
-		newSocket.emit('send_message', {
+		newSocket.current?.emit('send_message', {
 			username: userObj.username,
 			message: text.trim()
 		});
@@ -112,107 +131,102 @@ export default function ChatRoom(userObj : ChatRoomProps){
 		}
 	}
 
-	newSocket.on("messages_updated", (data) => {
-		// Handle the updated messages
-		// should probably just have the server include the messages in data instead of this...
-		loadExistingMessages(room);
-	});
 
   return (
-				<div className={styles.page}>
-					{/* --- Material UI AppBar Header --- */}
-					<Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
-						<Box sx={{boxShadow: '0 10px 20px #1a181d3d'}}>
-							<AppBar position="static" sx={{ background: '#432874', width: '100%', height: '250%'}}>
-								<Toolbar sx={{ width: '100%', minHeight: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-									<Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
-										<Button color="inherit" component={Link} href="/">Home</Button>
-										<Button color="inherit" component={Link} href="/Features">Features</Button>
-										<Button color="inherit" component={Link} href="/Aboutme">About Me</Button>
-									</Box>
-									{/* Empty Box to balance the space-between layout */}
-									<Box sx={{ width: 48 }} />
-								</Toolbar>
-								<Typography
-									variant="h6"
-									sx={{
-										position: 'absolute',
-										top: '30%',
-										left: '5%',
-										// alignSelf: 'center',
-										// transform: 'translateX(-50%)',
-										// width: 'max-content',
-										// pointerEvents: 'none',
-										color: '#fff'
-									}}
-								>
-									Please Hire Me (Please) 🔥
-								</Typography>
-							</AppBar>
-						</Box>
-						<Box sx={{ background: '#36205d', width: '100%', height: '450%', boxShadow: '0 10px 2px #1a181d3d'}}>
-		
-						</Box>
+			<div className={styles.page}>
+				{/* --- Material UI AppBar Header --- */}
+				<Box sx={{ width: '100%', height: '100%', position: 'relative' }}>
+					<Box sx={{boxShadow: '0 10px 20px #1a181d3d'}}>
+						<AppBar position="static" sx={{ background: '#432874', width: '100%', height: '250%'}}>
+							<Toolbar sx={{ width: '100%', minHeight: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+								<Box sx={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
+									<Button color="inherit" component={Link} href="/">Home</Button>
+									<Button color="inherit" component={Link} href="/Features">Features</Button>
+									<Button color="inherit" component={Link} href="/Aboutme">About Me</Button>
+								</Box>
+								{/* Empty Box to balance the space-between layout */}
+								<Box sx={{ width: 48 }} />
+							</Toolbar>
+							<Typography
+								variant="h6"
+								sx={{
+									position: 'absolute',
+									top: '30%',
+									left: '5%',
+									// alignSelf: 'center',
+									// transform: 'translateX(-50%)',
+									// width: 'max-content',
+									// pointerEvents: 'none',
+									color: '#fff'
+								}}
+							>
+								Please Hire Me (Please) 🔥
+							</Typography>
+						</AppBar>
 					</Box>
-					<main
-						className={styles.main}
-						style={{
-							// border: '10px solid pink',
-							width: '100%',
-							height: '100%',
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-						}}
-					>
-		
-						{/* Chat Room UI */}
-						<div id='chatroom'>
-							{/* Chat Header */}
-							<div id='chatheader'>
-								<h3 style={{ margin: 0, fontSize: '18px' }}>Chat Room - Welcome, {currentUser}!</h3>
-								<button id='signoutbutton' onClick={handleLogout}>
-									Sign Out
-								</button>
-							</div>
-		
-							{/* Messages Area */}
-							<div id='messagesarea' ref={messagesContainerRef}>
-		
-								<ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-									{messages.slice().reverse().map((msg: any, index: number) => ( // reverse message order
-										<li key={index} style={{
-											padding: '10px',
-											backgroundColor: '#e3f2fd',
-											borderRadius: '10px',
-											alignSelf: 'flex-start',
-											maxWidth: '70%',
-											marginBottom: '10px'
-										}}>
-											<div style={{ fontSize: '12px', color: '#666', marginBottom: '5px' }}>
-												{msg.username || 'Unknown'} - {new Date(msg.timestamp).toLocaleTimeString()}
-											</div>
-											<div>{msg.message}</div>
-										</li>
-									))}
-								</ul>
-							</div>
-							
-		
-							{/* Input Area */}
-							<div id='chattextareadiv'>
-								<textarea id='chattextarea'
-									placeholder="Type your message..."
-									ref={textAreaRef}
-									rows={1}
-								/>
-								<button id='sendbutton' onClick={handleSendMessage}>
-									Send
-								</button>
-							</div>
+					<Box sx={{ background: '#36205d', width: '100%', height: '450%', boxShadow: '0 10px 2px #1a181d3d'}}>
+	
+					</Box>
+				</Box>
+				<main
+					className={styles.main}
+					style={{
+						// border: '10px solid pink',
+						width: '100%',
+						height: '100%',
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+					}}
+				>
+	
+					{/* Chat Room UI */}
+					<div id='chatroom'>
+						{/* Chat Header */}
+						<div id='chatheader'>
+							<h3 style={{ margin: 0, fontSize: '18px' }}>Chat Room - Welcome, {currentUser}!</h3>
+							<button id='signoutbutton' onClick={handleLogout}>
+								Sign Out
+							</button>
 						</div>
-		
-					</main>
-				</div>
+	
+						{/* Messages Area */}
+						<div id='messagesarea' ref={messagesContainerRef}>
+	
+							<ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+								{messages.slice().reverse().map((msg: any, index: number) => ( // reverse message order
+									<li key={index} style={{
+										padding: '10px',
+										backgroundColor: '#e3f2fd',
+										borderRadius: '10px',
+										alignSelf: 'flex-start',
+										maxWidth: '70%',
+										marginBottom: '10px'
+									}}>
+										<div style={{ fontSize: '12px', color: '#666', marginBottom: '5px' }}>
+											{msg.username || 'Unknown'} - {new Date(msg.timestamp).toLocaleTimeString()}
+										</div>
+										<div>{msg.message}</div>
+									</li>
+								))}
+							</ul>
+						</div>
+						
+	
+						{/* Input Area */}
+						<div id='chattextareadiv'>
+							<textarea id='chattextarea'
+								placeholder="Type your message..."
+								ref={textAreaRef}
+								rows={1}
+							/>
+							<button id='sendbutton' onClick={handleSendMessage}>
+								Send
+							</button>
+						</div>
+					</div>
+	
+				</main>
+			</div>
 			);
 };

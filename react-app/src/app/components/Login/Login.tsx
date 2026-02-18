@@ -1,23 +1,53 @@
 'use client'
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './Login.css';
+
+import io, { Socket } from 'socket.io-client';
 
 interface LoginProps {
 	onLogin: (username: string) => void;
 }
 
 export default function Login({ onLogin }: LoginProps) {
-	const [username, setUsername] = useState('');
+	// const [username, setUsername] = useState('');
+	// const [password, setPassword] = useState('');
+
+	const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:5000';
+	let newSocket = useRef<Socket | null>(null);
+	const usernameRef = useRef<HTMLInputElement>(null);
+    const passwordRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		newSocket.current = io(SERVER_URL);
+
+
+	}, []);
 
 	function handleManualLogin() {
+		const username = usernameRef.current?.value || '';
+		const password = passwordRef.current?.value || '';
 		if (username.trim()) {
+			
 			// Handle manual login - call the onLogin callback
-			console.log('Manual login with username:', username);
-			onLogin(username.trim());
+			console.log('Manual login with username and pw:'+ username + ' ' + password);
+
+
+			newSocket.current?.emit('user_login', {
+				username: username,
+				password: password
+			});
+
+			newSocket.current?.on("logged_in", (loginSuccessful) => {
+				console.log("TEST LOGGED_IN");
+				loginSuccessful ? onLogin(username.trim()) : alert('wrong password');
+			});
+
+
 		} else {
 			alert('Please enter a username');
 		}
 	};
+	
 
 	function handleGoogleLogin() {
 		// Google login placeholder
@@ -38,10 +68,15 @@ export default function Login({ onLogin }: LoginProps) {
 						<input
 							type="text"
 							placeholder="Enter your name"
-							value={username}
-							onChange={(e) => setUsername(e.target.value)}
+							ref={usernameRef}
 							onKeyPress={(e) => e.key === 'Enter' && handleManualLogin()}
 							className="username-input"
+						/>
+						<input
+							type="text"
+							placeholder="Enter your password"
+							ref={passwordRef}
+							className="password-input"
 						/>
 						<button 
 							onClick={handleManualLogin}
