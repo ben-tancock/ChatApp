@@ -10,7 +10,7 @@ A modern full-stack web application built with Next.js and Express.js, featuring
 - **API Documentation**: Auto-generated Swagger documentation
 - **Real-Time Updates**: Socket.IO for instant message delivery
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 ### Frontend
 - **Next.js 15** - React framework with App Router
@@ -23,8 +23,7 @@ A modern full-stack web application built with Next.js and Express.js, featuring
 ### Backend
 - **Express.js** - Web application framework
 - **Socket.IO** - Real-time bidirectional communication
-- **Multiple Database Support**:
-  - PostgreSQL (`pg`)
+- **PostgreSQL** (`pg`)
 - **Swagger** - API documentation
 - **CORS** - Cross-origin resource sharing
 - **dotenv** - Environment variable management
