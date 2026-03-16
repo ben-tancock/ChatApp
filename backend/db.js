@@ -2,6 +2,9 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
+const bcrypt = require('bcrypt');
+const SALT_ROUNDS = 10;
+
 // Create database file in the backend directory
 const dbPath = path.join(__dirname, 'chat.db');
 const db = new sqlite3.Database(dbPath, (err) => {
@@ -41,7 +44,7 @@ async function initializeTables() {
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         username TEXT UNIQUE NOT NULL,
-        password TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
@@ -121,8 +124,9 @@ const dbHelpers = {
   // Add or update user
   addUser: async(username, password) => {
       console.log("TEST ADDUSER");
+      const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
       const query = `INSERT INTO users (username, password, last_seen) VALUES ($1, $2, CURRENT_TIMESTAMP)`;
-      const result = await pool.query(query, [username, password]);
+      const result = await pool.query(query, [username, hashedPassword]);
       return result;
   },
 
@@ -149,9 +153,9 @@ const dbHelpers = {
   authenticateUser: async(existingUserPassword, newPassword) => {
     console.log("TEST AUTHENTICATION");
   
-    // PLACEHOLDER: need to implement proper encryption/decryption/hashing etc.
-    console.log("testing password comparison: " + existingUserPassword + " " + newPassword);
-    return existingUserPassword === newPassword;
+    const isMatch = await bcrypt.compare(newPassword, existingUserPassword);
+    console.log("password match result: " + isMatch);
+    return isMatch;
   },
 
 
